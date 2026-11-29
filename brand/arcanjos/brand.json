@@ -69,5 +69,6 @@
   "supabaseAnonKey": "LOVABLE_CLOUD",
   "vapidPublic": "",
   "instagram": "https://www.instagram.com/arcanjosburger/",
-  "lovableCloud": true
+  "lovableCloud": true,
+  "adminPanel": true
 }
