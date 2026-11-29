@@ -80,6 +80,14 @@ if (B.lovableCloud) {
   fs.writeFileSync(p, t);
   swap('index.html', [['<script defer src="supabase.js"></script>', '<script src="/sb-config.js"></script>\n<script defer src="supabase.js"></script>']]);
 }
+// Hospedagem estática fora da Lovable (ex.: Vercel): gera /sb-config.js, libera o host no CSP e copia as fotos.
+if (B.lovableCloud && B.cloudUrl) {
+  fs.writeFileSync(path.join(OUT, 'sb-config.js'), 'window.__SB=' + JSON.stringify({ url: B.cloudUrl, key: B.cloudKey }) + ';\n');
+  const h = new URL(B.cloudUrl).host;
+  swap('vercel.json', [['connect-src \'self\'', `connect-src 'self' https://${h} wss://${h}`]]);
+}
+const FD = path.join(BD, 'fotos');
+if (fs.existsSync(FD)) { fs.mkdirSync(path.join(OUT, 'fotos'), { recursive: true }); for (const f of fs.readdirSync(FD)) fs.copyFileSync(path.join(FD, f), path.join(OUT, 'fotos', f)); }
 for (const f of ['index.html', 'privacidade.html', 'sw.js', 'manifest.webmanifest', 'manifest-loja.webmanifest', 'manifest-moto.webmanifest']) swap(f, common);
 const ref = new URL(B.supabaseUrl).hostname.split('.')[0];
 swap('vercel.json', [[SRC.ref, ref]]);

@@ -70,5 +70,7 @@
   "vapidPublic": "",
   "instagram": "https://www.instagram.com/arcanjosburger/",
   "lovableCloud": true,
-  "adminPanel": true
+  "adminPanel": true,
+  "cloudUrl": "https://c--5c3dfc6b-a600-4e7e-8a5c-c06919181331-prod.lovable.cloud",
+  "cloudKey": "sb_publishable_WJ-HCIBxsigDcxwouYzWTA_Bl-Zgd1w"
 }
