@@ -55,11 +55,19 @@
     [
       "drop-shadow(1px 1px 0 #9e1a13) drop-shadow(1px 1px 0 #8c160f) drop-shadow(1px 1px 0 #7a130d) drop-shadow(1px 1px 0 #68100b) drop-shadow(2px 2px 0 #560d09)",
       "drop-shadow(1px 1px 0 #8a6a24) drop-shadow(1px 1px 0 #765a1e) drop-shadow(1px 1px 0 #624a18) drop-shadow(1px 1px 0 #4e3b13) drop-shadow(2px 2px 0 #3a2c0e)"
+    ],
+    [
+      ".facts .pill{white-space:nowrap}",
+      ".facts .pill{white-space:normal;line-height:1.25;max-width:100%}.facts{grid-template-columns:1.3fr 1fr 1fr}"
+    ],
+    [
+      ".pstick{position:sticky;top:0;z-index:5;height:0}",
+      ".pstick{position:sticky;top:0;z-index:5;height:0}.pstick~.hd{padding-left:128px;min-height:78px}.pstick~.hd h2{white-space:normal;overflow-wrap:anywhere;line-height:1.1}"
     ]
   ],
   "supabaseUrl": "https://lovable-cloud.invalid",
   "supabaseAnonKey": "LOVABLE_CLOUD",
   "vapidPublic": "",
-  "instagram": "",
+  "instagram": "https://www.instagram.com/arcanjosburger/",
   "lovableCloud": true
 }
