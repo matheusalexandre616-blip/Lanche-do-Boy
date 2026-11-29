@@ -1,0 +1,65 @@
+{
+  "name": "Arcanjo’s Burger",
+  "heroName": "Arcanjo’s<br>Burger",
+  "slogan": "Hambúrguer artesanal em Contagem",
+  "since": "Ressaca · Contagem",
+  "slug": "arcanjos-burger",
+  "initials": "AB",
+  "shortName": "Arcanjo’s",
+  "addrFull": "Rua Rodrigues da Cunha, 561, Ressaca, Contagem - MG, Brasil",
+  "addrShort": "Rua Rodrigues da Cunha, 561",
+  "city": "Contagem - MG",
+  "lat": -19.8785,
+  "lng": -44.0105,
+  "cats": [
+    "Black Burger",
+    "Burgers Clássicos",
+    "Burgers Especiais",
+    "Burgers Tradicionais",
+    "Porções",
+    "Sobremesas",
+    "Bebidas",
+    "Molhos à parte",
+    "Acréscimos à parte"
+  ],
+  "themeColor": "#141414",
+  "colors": [
+    [
+      "<meta name=\"theme-color\" content=\"#C8221A\">",
+      "<meta name=\"theme-color\" content=\"#141414\">"
+    ],
+    [
+      "--brand:#C8221A; --brand-ink:#FFFFFF; --brand-soft:#FBE7E4; --gold:#F2A413;",
+      "--brand:#141414; --brand-ink:#F3D58C; --brand-soft:#F4ECDC; --gold:#C9962E;"
+    ],
+    [
+      "--brand:#EA4538; --brand-ink:#FFFFFF; --brand-soft:#3A1B18; --gold:#F5B83D;",
+      "--brand:#D6A645; --brand-ink:#141414; --brand-soft:#2E2617; --gold:#E2B456;"
+    ],
+    [
+      "rgba(200,34,26,.32)",
+      "rgba(20,20,20,.28)"
+    ],
+    [
+      "rgba(200,34,26,.38)",
+      "rgba(20,20,20,.34)"
+    ],
+    [
+      "icon:ic(I('burger'),'#C8221A')",
+      "icon:ic(I('burger'),'#141414')"
+    ],
+    [
+      "radial-gradient(80% 110% at 90% 0%,rgba(255,130,95,.55) 0%,transparent 60%),linear-gradient(135deg,#D8261D 0%,#B01A13 55%,#7C0E09 100%)",
+      "radial-gradient(80% 110% at 90% 0%,rgba(214,166,69,.35) 0%,transparent 60%),linear-gradient(135deg,#2A2A2A 0%,#141414 55%,#050505 100%)"
+    ],
+    [
+      "drop-shadow(1px 1px 0 #9e1a13) drop-shadow(1px 1px 0 #8c160f) drop-shadow(1px 1px 0 #7a130d) drop-shadow(1px 1px 0 #68100b) drop-shadow(2px 2px 0 #560d09)",
+      "drop-shadow(1px 1px 0 #8a6a24) drop-shadow(1px 1px 0 #765a1e) drop-shadow(1px 1px 0 #624a18) drop-shadow(1px 1px 0 #4e3b13) drop-shadow(2px 2px 0 #3a2c0e)"
+    ]
+  ],
+  "supabaseUrl": "https://lovable-cloud.invalid",
+  "supabaseAnonKey": "LOVABLE_CLOUD",
+  "vapidPublic": "",
+  "instagram": "",
+  "lovableCloud": true
+}

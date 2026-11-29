@@ -52,6 +52,34 @@ swap('app.js', [
   [/VAPID_PUB='[^']+'/.exec(fs.readFileSync(path.join(OUT, 'app.js'), 'utf8'))[0], `VAPID_PUB='${B.vapidPublic}'`],
   ...common,
 ]);
+// Opcionais: categorias, cidade padrão e cores da marca
+const extra = [];
+if (B.cats) {
+  extra.push(["const CATS=['Promoções','Lanches','Pratos','Bebidas'];", 'const CATS=' + JSON.stringify(['Promoções', ...B.cats.filter(c => c !== 'Promoções')]) + ';']);
+  extra.push(["$('#ni-cat').value='Lanches'", "$('#ni-cat').value=" + JSON.stringify(B.cats[0])]);
+}
+if (B.city) {
+  const cityName = B.city.split(' - ')[0];
+  extra.push(['Belo Horizonte - MG', B.city], ["||'Belo Horizonte';", '||' + JSON.stringify(cityName) + ';'], ["pixCity:'BELO HORIZONTE'", 'pixCity:' + JSON.stringify(cityName.toUpperCase())], ["pix_city||'BELO HORIZONTE'", 'pix_city||' + JSON.stringify(cityName.toUpperCase())], ["v||'BELO HORIZONTE'", 'v||' + JSON.stringify(cityName.toUpperCase())]);
+}
+if (extra.length) swap('app.js', extra);
+if (B.colors) for (const f of ['index.html', 'app.js']) swap(f, B.colors);
+
+// Lovable Cloud: URL e chave vêm de /sb-config.js (gerado pelo projeto Lovable) e
+// cadastro/exclusão de conta usam funções do banco no lugar das Edge Functions.
+if (B.lovableCloud) {
+  const p = path.join(OUT, 'app.js'); let t = fs.readFileSync(p, 'utf8');
+  const must = (a, b) => { if (!t.includes(a)) throw new Error('Trecho não encontrado em app.js: ' + a.slice(0, 60)); t = t.split(a).join(b); };
+  must(`const SB_URL='${B.supabaseUrl}',SB_KEY='${B.supabaseAnonKey}';`, "const SB_URL=(window.__SB||{}).url||'',SB_KEY=(window.__SB||{}).key||'';");
+  must("const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});",
+    "const sbFetch=(i,o={})=>{const h=new Headers(o.headers||(i instanceof Request?i.headers:undefined));if(h.get('Authorization')==='Bearer '+SB_KEY&&SB_KEY.startsWith('sb_'))h.delete('Authorization');h.set('apikey',SB_KEY);return fetch(i,{...o,headers:h})};\nconst sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true},global:{fetch:sbFetch}});");
+  must("const rs=await fetch(SB_URL+'/functions/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},body:JSON.stringify({login,password:pw,name:meta.name,phone:meta.phone,captcha:tsToken})});tsReset();\n    const j=await rs.json().catch(()=>({}));\n    if(!rs.ok)return{error:{message:j.error||'Não foi possível criar a conta.'}};",
+    "const{error:se}=await sb.rpc('signup_client',{lg:login,pw,nm:meta.name||'',ph:meta.phone||''});tsReset();\n    if(se)return{error:{message:se.message||'Não foi possível criar a conta.'}};");
+  must("const r=await fetch(SB_URL+'/functions/v1/delete-account',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session&&session.access_token)},body:'{}'});\n    const j=await r.json().catch(()=>({}));\n    if(!r.ok){b.disabled=false;toast(j.error||'Não foi possível excluir agora');return}",
+    "const{error:de}=await sb.rpc('delete_my_account');\n    if(de){b.disabled=false;toast(de.message||'Não foi possível excluir agora');return}");
+  fs.writeFileSync(p, t);
+  swap('index.html', [['<script defer src="supabase.js"></script>', '<script src="/sb-config.js"></script>\n<script defer src="supabase.js"></script>']]);
+}
 for (const f of ['index.html', 'privacidade.html', 'sw.js', 'manifest.webmanifest', 'manifest-loja.webmanifest', 'manifest-moto.webmanifest']) swap(f, common);
 const ref = new URL(B.supabaseUrl).hostname.split('.')[0];
 swap('vercel.json', [[SRC.ref, ref]]);
