@@ -80,6 +80,18 @@ if (B.lovableCloud) {
   fs.writeFileSync(p, t);
   swap('index.html', [['<script defer src="supabase.js"></script>', '<script src="/sb-config.js"></script>\n<script defer src="supabase.js"></script>']]);
 }
+// Sem bairros padrão do Lanche do Boy: só valem os bairros cadastrados no painel (tabela zones);
+// o resto usa a taxa padrão. O mapa usa o endereço da loja quando não há bairro conhecido.
+if (B.noDefaultBairros) {
+  const p = path.join(OUT, 'app.js'); let t = fs.readFileSync(p, 'utf8');
+  const i = t.indexOf('const BAIRROS=['), j = t.indexOf('];', i);
+  if (i < 0 || j < 0) throw new Error('BAIRROS não encontrado em app.js');
+  t = t.slice(0, i) + 'const BAIRROS=[' + t.slice(j);
+  const k = 'BM[o.addr.bairro]||BAIRROS[0],';
+  if (!t.includes(k)) throw new Error('ptOf não encontrado em app.js');
+  t = t.split(k).join(`BM[o.addr.bairro]||BAIRROS[0]||{lat:${B.lat},lng:${B.lng}},`);
+  fs.writeFileSync(p, t);
+}
 // Hospedagem estática fora da Lovable (ex.: Vercel): gera /sb-config.js, libera o host no CSP e copia as fotos.
 if (B.lovableCloud && B.cloudUrl) {
   fs.writeFileSync(path.join(OUT, 'sb-config.js'), 'window.__SB=' + JSON.stringify({ url: B.cloudUrl, key: B.cloudKey }) + ';\n');

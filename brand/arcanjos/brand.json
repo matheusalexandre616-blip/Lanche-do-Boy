@@ -1,7 +1,7 @@
 {
   "name": "Arcanjo’s Burger",
   "heroName": "Arcanjo’s<br>Burger",
-  "slogan": "Hambúrguer artesanal em Contagem",
+  "slogan": "Hambúrguer artesanal",
   "since": "Ressaca · Contagem",
   "slug": "arcanjos-burger",
   "initials": "AB",
@@ -9,8 +9,8 @@
   "addrFull": "Rua Rodrigues da Cunha, 561, Ressaca, Contagem - MG, Brasil",
   "addrShort": "Rua Rodrigues da Cunha, 561",
   "city": "Contagem - MG",
-  "lat": -19.8785,
-  "lng": -44.0105,
+  "lat": -19.8841297,
+  "lng": -44.0290117,
   "cats": [
     "Black Burger",
     "Burgers Clássicos",
@@ -63,6 +63,34 @@
     [
       ".pstick{position:sticky;top:0;z-index:5;height:0}",
       ".pstick{position:sticky;top:0;z-index:5;height:0}.pstick~.hd{padding-left:128px;min-height:78px}.pstick~.hd h2{white-space:normal;overflow-wrap:anywhere;line-height:1.1}"
+    ],
+    [
+      "<div class=\"logo\">Boy</div>",
+      "<div class=\"logo\" aria-hidden=\"true\"></div>"
+    ],
+    [
+      "<b id=\"etaTxt\">40 a 55 min</b>",
+      "<b id=\"etaTxt\">1h10 a 1h20</b>"
+    ],
+    [
+      "if(!m)return'40 a 55 min'",
+      "if(!m)return'1h10 a 1h20'"
+    ],
+    [
+      "<b id=\"feeMin\">R$ 4,00</b>",
+      "<b id=\"feeMin\">R$ 8,00</b>"
+    ],
+    [
+      "0 1px 0 #9e1a13,0 2px 0 #8c160f,0 3px 0 #7a130d,0 4px 0 #68100b",
+      "0 1px 0 #8a6a1f,0 2px 0 #7a5c19,0 3px 0 #6a4f15,0 4px 0 #5a4211"
+    ],
+    [
+      "'Boy Loja'",
+      "'Arcanjo’s Loja'"
+    ],
+    [
+      "const lo=Math.max(5,Math.round(m*.85/5)*5);let hi=Math.round(m*1.2/5)*5;if(hi<=lo)hi=lo+5;return lo+' a '+hi+' min'}",
+      "const f=x=>x<60?x+' min':Math.floor(x/60)+'h'+String(x%60).padStart(2,'0'),lo=Math.max(5,Math.round((m-5)/5)*5),hi=lo+10;return lo<60&&hi<60?lo+' a '+hi+' min':f(lo)+' a '+f(hi)}"
     ]
   ],
   "supabaseUrl": "https://lovable-cloud.invalid",
@@ -72,5 +100,6 @@
   "lovableCloud": true,
   "adminPanel": true,
   "cloudUrl": "https://c--5c3dfc6b-a600-4e7e-8a5c-c06919181331-prod.lovable.cloud",
-  "cloudKey": "sb_publishable_WJ-HCIBxsigDcxwouYzWTA_Bl-Zgd1w"
+  "cloudKey": "sb_publishable_WJ-HCIBxsigDcxwouYzWTA_Bl-Zgd1w",
+  "noDefaultBairros": true
 }
