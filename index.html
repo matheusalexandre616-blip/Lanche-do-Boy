@@ -508,8 +508,11 @@ body.ro-menu .item,body.ro-menu .star{cursor:default}body.ro-menu .item:hover,bo
         <div class="f w"><div id="s-pixmsg" class="mini"></div><div id="s-pixprev" class="pixprev"></div></div>
         <div class="f"><label for="s-wa">WhatsApp da loja</label><input id="s-wa" inputmode="tel" maxlength="15" placeholder="(31) 99999-9999"></div>
         <div class="f"><label for="s-fee">Taxa de entrega padrão (R$)</label><input id="s-fee" inputmode="decimal" placeholder="8,00"></div>
+        <div class="f"><label for="s-perkm">Valor por km rodado (R$)</label><input id="s-perkm" inputmode="decimal" placeholder="2,00"></div>
+        <div class="f"><label for="s-feemin">Taxa mínima de entrega (R$)</label><input id="s-feemin" inputmode="decimal" placeholder="8,00"></div>
+        <div class="f"><label for="s-maxkm">Raio máximo de entrega (km)</label><input id="s-maxkm" inputmode="decimal" placeholder="8"></div>
       </div>
-      <div class="mini">O endereço do cliente vem do CEP (consulta ViaCEP, base dos Correios). A taxa padrão vale para qualquer bairro; os bairros já cadastrados no código têm taxa própria.</div>
+      <div class="mini">O endereço do cliente vem do CEP (consulta ViaCEP, base dos Correios). Com o valor por km preenchido, a taxa é a distância pela rua da loja até o cliente vezes o valor por km, nunca abaixo da taxa mínima; acima do raio máximo o pedido de entrega é recusado e o cliente pode retirar no local. Bairros com taxa própria continuam valendo. A taxa padrão só é usada quando não dá para localizar o endereço. Deixe o valor por km vazio para voltar à taxa fixa.</div>
     </div></details>
     <details class="panel" open id="equipePanel"><summary>Equipe e motoboys</summary><div class="in">
       <p class="mini" style="margin:0">O motoboy não precisa se cadastrar: ele entra pelo endereço <b>/motoboy</b> do app com o login e a senha mostrados aqui e vê somente a tela de entregas. Aqui você muda o nome, troca a senha ou remove.</p>

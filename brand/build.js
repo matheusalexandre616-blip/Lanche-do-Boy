@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, '..'), brand = process.argv[2] || 'demo';
 const B = require(`./${brand}/brand.json`), BD = path.join(__dirname, brand), OUT = path.join(ROOT, 'dist');
 
 fs.rmSync(OUT, { recursive: true, force: true });
-const skip = new Set(['.git', 'brand', 'dist', 'node_modules', 'README.md', '591.supabase.js']);
+const skip = new Set(['.git', 'brand', 'dist', 'api', 'node_modules', 'README.md', '591.supabase.js']);
 (function copy(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const f of fs.readdirSync(src)) {

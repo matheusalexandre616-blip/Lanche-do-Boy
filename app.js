@@ -187,7 +187,7 @@ const heroBurger=()=>burger(['patty','bacon','egg','cheese','lettuce','tomato'],
 /* ------------------------------ Supabase ------------------------------ */
 const SB_URL='https://dvrupqsedmgqpfmoyivm.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2cnVwcXNlZG1ncXBmbW95aXZtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NTg1NTYsImV4cCI6MjEwOTAzNDU1Nn0.t3sVs6P1mLmaQy6WEodAeoGxtQmD5eFldzXO2LOzgxo';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-const S={orders:{},rows:[],settings:{open:true,autoHours:false,hours:null,pausedUntil:null,pix:'',pixType:'cnpj',pixName:'LANCHES DO BOY',pixCity:'BELO HORIZONTE',wa:'',drivers:[],soldOut:{},feeDefault:8},photos:{},db:true,drivers:[],user:null};
+const S={orders:{},rows:[],settings:{open:true,autoHours:false,hours:null,pausedUntil:null,pix:'',pixType:'cnpj',pixName:'LANCHES DO BOY',pixCity:'BELO HORIZONTE',wa:'',drivers:[],soldOut:{},feeDefault:8,perKm:null,feeMin:null,maxKm:null},photos:{},db:true,drivers:[],user:null};
 let rq=0;function emit(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;render()})}
 function dbFail(e){const m=(e&&e.message)||'Não foi possível concluir. Tente de novo.';toast(m);console.warn(e)}
 const rowToOrder=r=>{const i=S.drivers.findIndex(d=>d.id===r.driver);return{id:r.id,code:r.code,createdAt:Date.parse(r.created_at),status:r.status,driver:i<0?null:i,cid:r.customer_id,customer:r.customer,addr:r.addr,items:r.items,subtotal:+r.subtotal,fee:+r.fee,total:+r.total,pay:r.pay,pixPaid:r.pix_paid,paid:r.paid,history:r.history||[],drvId:r.driver,dlat:r.dest_lat,dlng:r.dest_lng,near:r.near_notified_at?Date.parse(r.near_notified_at):null,dist:r.dist_km,eta:r.eta_min,mode:r.mode||'entrega',grp:r.group_id||null}};
@@ -223,19 +223,19 @@ async function loadStaff(){if(!S.user||!sess){S.drivers=[];rebuildOrders();retur
   rebuildOrders()}
 function setList(arr,items){arr.length=0;items.forEach(x=>arr.push(x))}
 async function loadCatalog(){
-  const[p,e,z,st,ph]=await Promise.all([sb.from('products').select('*').order('sort'),sb.from('extras').select('*').order('name'),sb.from('zones').select('*'),sb.from('store_settings').select('id,open,pix,pix_type,pix_name,pix_city,wa,fee_default,store_lat,store_lng,auto_hours,hours,paused_until').eq('id',1).maybeSingle(),sb.from('photos').select('*')]);
+  const[p,e,z,st,ph]=await Promise.all([sb.from('products').select('*').order('sort'),sb.from('extras').select('*').order('name'),sb.from('zones').select('*'),sb.from('store_settings').select('id,open,pix,pix_type,pix_name,pix_city,wa,fee_default,store_lat,store_lng,auto_hours,hours,paused_until,fee_per_km,fee_min,max_km').eq('id',1).maybeSingle(),sb.from('photos').select('*')]);
   if(p.data&&p.data.length){setList(MENU,p.data.map(r=>({id:r.id,cat:r.cat,name:r.name,price:+r.price,tag:r.tag||'',opts:r.opts?1:0,extras:r.extras_set||undefined,desc:r.descr||'',promo:!!r.promo,hidden:!!r.hidden})));
     Object.keys(P).forEach(k=>delete P[k]);MENU.forEach(m=>P[m.id]=m);
     const so={};p.data.forEach(r=>{if(r.sold_out)so[r.id]=true});S.settings.soldOut=so}
   if(e.data){const by=k=>e.data.filter(x=>x.set_id===k).map(x=>({id:x.id,n:x.name,p:+x.price}));
     setList(EXTRAS,by('default'));setList(EXTRAS_MAC,by('mac'));setList(EXTRAS_MISTO,by('misto'));setList(EXTRAS_OMELETE,by('omelete'))}
   if(z.data&&z.data.length){setList(BAIRROS,z.data.map(r=>({n:r.bairro,fee:+r.fee,lat:r.lat,lng:r.lng})));Object.keys(BM).forEach(k=>delete BM[k]);BAIRROS.forEach(b=>BM[b.n]=b)}
-  if(st.data){S.settings.open=st.data.open;S.settings.pix=st.data.pix||'';S.settings.autoHours=!!st.data.auto_hours;S.settings.hours=st.data.hours||null;S.settings.pausedUntil=st.data.paused_until?Date.parse(st.data.paused_until):null;S.settings.pixType=st.data.pix_type||'cnpj';S.settings.pixName=st.data.pix_name||'LANCHES DO BOY';S.settings.pixCity=st.data.pix_city||'BELO HORIZONTE';S.settings.wa=st.data.wa||'';S.settings.feeDefault=+st.data.fee_default}
+  if(st.data){S.settings.open=st.data.open;S.settings.pix=st.data.pix||'';S.settings.autoHours=!!st.data.auto_hours;S.settings.hours=st.data.hours||null;S.settings.pausedUntil=st.data.paused_until?Date.parse(st.data.paused_until):null;S.settings.pixType=st.data.pix_type||'cnpj';S.settings.pixName=st.data.pix_name||'LANCHES DO BOY';S.settings.pixCity=st.data.pix_city||'BELO HORIZONTE';S.settings.wa=st.data.wa||'';S.settings.feeDefault=+st.data.fee_default;const nn=x=>x==null?null:+x;S.settings.perKm=nn(st.data.fee_per_km);S.settings.feeMin=nn(st.data.fee_min);S.settings.maxKm=nn(st.data.max_km)}
   if(ph.data){const m={};ph.data.forEach(r=>m[r.product_id]=r.data);S.photos=m}
   emit()}
 async function saveOrder(){}
 async function removeOrder(){}
-async function saveSettings(){emit();const{error}=await sb.from('store_settings').update({open:S.settings.open,auto_hours:S.settings.autoHours,hours:S.settings.hours||DEF_HOURS,paused_until:S.settings.pausedUntil?new Date(S.settings.pausedUntil).toISOString():null,pix:S.settings.pix,pix_type:S.settings.pixType,pix_name:S.settings.pixName,pix_city:S.settings.pixCity,wa:S.settings.wa,fee_default:S.settings.feeDefault}).eq('id',1);if(error)dbFail(error)}
+async function saveSettings(){emit();const{error}=await sb.from('store_settings').update({open:S.settings.open,auto_hours:S.settings.autoHours,hours:S.settings.hours||DEF_HOURS,paused_until:S.settings.pausedUntil?new Date(S.settings.pausedUntil).toISOString():null,pix:S.settings.pix,pix_type:S.settings.pixType,pix_name:S.settings.pixName,pix_city:S.settings.pixCity,wa:S.settings.wa,fee_default:S.settings.feeDefault,fee_per_km:S.settings.perKm,fee_min:S.settings.feeMin,max_km:S.settings.maxKm}).eq('id',1);if(error)dbFail(error)}
 async function savePhoto(id,img){S.photos[id]=img;emit();const{error}=await sb.from('photos').upsert({product_id:id,data:img});if(error)dbFail(error)}
 async function savePrice(id){const inp=$('#pr-'+id);if(!inp)return;const v=Math.round(parseFloat(inp.value.replace(/\./g,'').replace(',','.'))*100)/100;
   if(!(v>0&&v<1000)){toast('Preço inválido. Use por exemplo 22,90');return}
@@ -363,7 +363,7 @@ function thumb(p){const u=S.photos[p.id]||PHOTOS[p.id];if(u)return `<img src="${
 function renderCliente(){
   const ha=$('#heroArt');if(!ha.firstElementChild)ha.innerHTML=IG_URL?`<a class="seal3d iglink" href="${IG_URL}" target="_blank" rel="noopener" aria-label="Abrir o Instagram da hamburgueria"><img class="seal" src="${LOGO}" alt="Selo Food Truck Lanches do Boy, desde 2014"><span class="shine"></span></a>`:`<div class="seal3d"><img class="seal" src="${LOGO}" alt="Selo Food Truck Lanches do Boy, desde 2014"><span class="shine"></span></div>`;
   renderGroupBar();renderOrderStatus();
-  $('#feeMin').textContent=money(Math.min(feeFor(''),...BAIRROS.map(b=>b.fee)));
+  $('#feeMin').textContent=money(Math.min(S.settings.perKm!=null&&S.settings.feeMin!=null?S.settings.feeMin:feeFor(''),...BAIRROS.map(b=>b.fee)));
   const open=storeOpen();const pill=$('#openPill');pill.className='pill'+(open?'':' closed');pill.lastElementChild.textContent=open?'Aberta agora':(storeNext()||'Loja fechada');
   $('#chips').innerHTML=CATS.filter(c=>c==='Promoções'?MENU.some(p=>p.promo&&!p.hidden):MENU.some(p=>p.cat===c&&!p.hidden&&!p.promo)).map(c=>`<button class="chip ${catOn===c?'on':''}" data-act="cat" data-c="${c}">${c}</button>`).join('');
   const f=filter.trim().toLowerCase();
@@ -446,9 +446,25 @@ function openCheckout(opts){
   <button class="btn" type="submit" ${storeOpen()?'':'disabled'}>${storeOpen()?'Enviar pedido':'Loja fechada no momento'}</button></form>`;
   openSheet(html,sh=>{
     const pick=()=>{const m=$('[name=mode]:checked',sh);return !!m&&m.value==='retirada'};
-    const fee=()=>pick()?0:feeFor($('#ck-bairro',sh).value);
-    const sum=()=>{$('#ck-sum',sh).innerHTML=`<div><span>Subtotal</span><span>${money(SUB())}</span></div><div><span>${pick()?'Retirada no local':'Entrega'}</span><span>${pick()?'Grátis':money(fee())}</span></div><div class="tot"><span>Total</span><span>${money(SUB()+fee())}</span></div>`};sum();
-    sh.addEventListener('input',e=>{if(e.target.id==='ck-bairro')sum();if(e.target.id==='ck-cep'){const d=digits(e.target.value);if(d.length===8)doCep(d)}});
+    const byKm=()=>S.settings.perKm!=null&&!BAIRROS.some(x=>norm(x.n)===norm($('#ck-bairro',sh).value));
+    let Q=null,qT=0;const qKey=()=>['ck-street','ck-num','ck-bairro','ck-city'].map(i=>$('#'+i,sh).value.trim().toLowerCase()).join('|');
+    const qFee=km=>Math.max(S.settings.feeMin||0,Math.ceil(km*S.settings.perKm*2)/2);const kmTxt=k=>(Math.round(k*10)/10).toFixed(1).replace('.',',');
+    const qNow=()=>Q&&Q.key===qKey()?Q:null;
+    const outMsg=q=>`Esse endereço fica a ${kmTxt(q.km)} km da loja pela rua e entregamos até ${kmTxt(S.settings.maxKm)} km. Você pode escolher retirar no local.`;
+    const fee=()=>{if(pick())return 0;const q=qNow();return byKm()&&q&&q.km!=null&&!q.out&&!q.busy?qFee(q.km):feeFor($('#ck-bairro',sh).value)};
+    const quote=async()=>{if(pick()||!byKm())return null;const k=qKey();if(Q&&Q.key===k)return Q.busy?Q.busy:Q;
+      const[st,nu,ba]=['ck-street','ck-num','ck-bairro'].map(i=>$('#'+i,sh).value.trim());if(st.length<3||!nu||ba.length<2){Q=null;return null}
+      const job=(async()=>{const r={key:k};
+        try{const g=await geocodeAddr({street:st,num:nu,bairro:ba,city:$('#ck-city',sh).value});
+          if(g){r.g=g;const j=await fetch('/api/frete?lat='+g.lat.toFixed(5)+'&lng='+g.lng.toFixed(5)).then(x=>x.ok?x.json():null).catch(()=>null);
+            if(j&&j.far){r.km=+j.km;r.out=true}else if(j&&j.sig){r.km=+j.km;r.route=j}else{r.km=Math.round(kmBetween(g,storePos)*1.4*100)/100;r.approx=true}
+            if(!r.out)r.out=S.settings.maxKm!=null&&r.km>S.settings.maxKm}}catch(e){}
+        return r})();
+      Q={key:k,busy:job};sum();const r=await job;if(Q&&Q.key===k){Q=r;sum()}return r};
+    const qSoon=()=>{clearTimeout(qT);qT=setTimeout(quote,900)};
+    const sum=()=>{const q=byKm()?qNow():null,busy=!pick()&&q&&q.busy,out=!pick()&&q&&!q.busy&&q.out;const sb2=$('#ck button[type=submit]',sh);if(sb2&&storeOpen()&&sb2.textContent==='Enviar pedido')sb2.disabled=!!out;
+      $('#ck-sum',sh).innerHTML=`<div><span>Subtotal</span><span>${money(SUB())}</span></div><div><span>${pick()?'Retirada no local':'Entrega'+(q&&q.km!=null&&!busy?` (${kmTxt(q.km)} km)`:'')}</span><span>${pick()?'Grátis':busy?'calculando…':out?'fora da área':money(fee())}</span></div>${out?`<div class="mini" role="alert" style="color:var(--bad,#B3261E);display:block;margin:6px 0">${outMsg(q)}</div>`:''}<div class="tot"><span>Total</span><span>${out||busy?'—':money(SUB()+fee())}</span></div>`};sum();
+    sh.addEventListener('input',e=>{if(['ck-bairro','ck-street','ck-num','ck-city'].includes(e.target.id)){sum();qSoon()}if(e.target.id==='ck-cep'){const d=digits(e.target.value);if(d.length===8)doCep(d)}});
     let lastCep='';
     const doCep=async d=>{if(d===lastCep)return;lastCep=d;const st=$('#cep-st',sh);st.textContent='Buscando endereço...';
       try{const j=await lookupCep(d);
@@ -460,7 +476,8 @@ function openCheckout(opts){
       }catch(err){st.textContent='Não foi possível consultar o CEP agora. Preencha o endereço manualmente.'}
     };
     if(digits($('#ck-cep',sh).value).length===8)lastCep=digits($('#ck-cep',sh).value);
-    const applyMode=()=>{const p=pick();$('#addrBox',sh).hidden=p;$('#pl-din',sh).textContent=p?'Dinheiro na retirada':'Dinheiro na entrega';$('#pl-car',sh).textContent=p?'Cartão na retirada':'Cartão na entrega';$$('[name=mode]',sh).forEach(r=>r.closest('.opt').classList.toggle('on',r.checked));sum()};
+    qSoon();
+    const applyMode=()=>{const p=pick();$('#addrBox',sh).hidden=p;$('#pl-din',sh).textContent=p?'Dinheiro na retirada':'Dinheiro na entrega';$('#pl-car',sh).textContent=p?'Cartão na retirada':'Cartão na entrega';$$('[name=mode]',sh).forEach(r=>r.closest('.opt').classList.toggle('on',r.checked));sum();qSoon()};
     sh.addEventListener('change',e=>{if(e.target.name==='mode')applyMode();if(e.target.name==='pay'){$$('.opt',sh).forEach(x=>{if(x.querySelector('[name=pay]'))x.classList.toggle('on',x.querySelector('[name=pay]').checked)});$('#chg',sh).hidden=e.target.value!=='dinheiro'}});
     $('#ck',sh).addEventListener('submit',e=>{e.preventDefault();
       const v=id=>$('#'+id,sh).value.trim();let bad=false;const chk=(id,er,ok,msg)=>{$('#'+er,sh).textContent=ok?'':msg;if(!ok)bad=true};
@@ -472,7 +489,7 @@ function openCheckout(opts){
         customer:{name:v('ck-name'),phone:v('ck-phone')},
         addr:{cep:v('ck-cep'),street:v('ck-street'),number:v('ck-num'),bairro:v('ck-bairro'),city:v('ck-city')||'Belo Horizonte - MG',comp:v('ck-comp')},
         pay:{method:pay,change:pay==='dinheiro'?parseFloat(v('ck-change').replace(',','.'))||0:0}};
-      btn.textContent=PK?'Enviando...':'Calculando entrega...';(PK?Promise.resolve(null):geocodeAddr({street:v('ck-street'),num:v('ck-num'),bairro:v('ck-bairro'),city:v('ck-city')})).then(g=>{if(g){payload.addr.lat=g.lat;payload.addr.lng=g.lng}btn.textContent='Enviando...';if(G){delete payload.items;return sb.rpc('group_close',{c:GRP.code,p:payload})}return sb.rpc('create_order',{p:payload})}).then(async({data,error})=>{
+      btn.textContent=PK?'Enviando...':'Calculando entrega...';(PK?Promise.resolve(null):byKm()?quote().then(q=>q&&q.out?{__out:q}:q&&q.route?(payload.route=q.route,{lat:+q.route.lat,lng:+q.route.lng}):q&&q.g?q.g:geocodeAddr({street:v('ck-street'),num:v('ck-num'),bairro:v('ck-bairro'),city:v('ck-city')})):geocodeAddr({street:v('ck-street'),num:v('ck-num'),bairro:v('ck-bairro'),city:v('ck-city')})).then(g=>{if(g&&g.__out)return{data:null,error:{message:outMsg(g.__out)}};if(g){payload.addr.lat=g.lat;payload.addr.lng=g.lng}btn.textContent='Enviando...';if(G){delete payload.items;return sb.rpc('group_close',{c:GRP.code,p:payload})}return sb.rpc('create_order',{p:payload})}).then(async({data,error})=>{
         if(error){btn.disabled=false;btn.textContent='Enviar pedido';dbFail(error);return}
         const o=rowToOrder(data);S.orders[o.id]=o;
         if(o.mode!=='retirada')LS.set('lb_cust',{name:o.customer.name,phone:o.customer.phone,cep:o.addr.cep,street:o.addr.street,num:o.addr.number,bairro:o.addr.bairro,city:o.addr.city,comp:o.addr.comp});
@@ -538,8 +555,8 @@ function renderCozinha(){
   const am=[...MENU].sort((a,b)=>(b.promo-a.promo));
   ma.innerHTML=`<div class="mini" style="padding:4px 0 8px">${I('flame')} ${MENU.filter(p=>p.promo&&!p.hidden).length} na promoção · ${I('eyeoff')} ${MENU.filter(p=>p.hidden).length} ocultos. Só aparece em Promoções o que estiver marcado "Na promoção".</div>`+am.map(p=>`<div class="mrow${p.hidden?' hid':''}"><div class="ph">${thumb(p)}</div><div><b>${esc(p.name)}</b><span class="mini">${esc(p.cat)}${(S.photos[p.id]||PHOTOS[p.id])?' · com foto':''}</span><div class="pr-ed"><span>R$</span><input inputmode="decimal" id="pr-${p.id}" value="${p.price.toFixed(2).replace('.',',')}" aria-label="Preço de ${esc(p.name)}"><button class="btn sm" data-act="price" data-id="${p.id}">Salvar preço</button></div></div><div class="a"><button class="btn sm ghost" data-act="photo" data-id="${p.id}">Foto</button><button class="btn sm ${S.settings.soldOut[p.id]?'dark':'ghost'}" data-act="sold" data-id="${p.id}">${S.settings.soldOut[p.id]?'Esgotado':'Disponível'}</button><button class="btn sm ${p.promo?'':'ghost'}" data-act="ppromo" data-id="${p.id}">${p.promo?I('flame')+' Na promoção':'Pôr na promoção'}</button><button class="btn sm ghost" data-act="phide" data-id="${p.id}">${p.hidden?I('eyeoff')+' Oculto':'Visível'}</button><button class="btn sm ghost danger" data-act="pdel" data-id="${p.id}">Remover</button></div></div>`).join('');
 }
-function syncSettings(){const m={'s-pix':S.settings.pix,'s-pixtype':S.settings.pixType,'s-pixname':S.settings.pixName,'s-pixcity':S.settings.pixCity,'s-wa':S.settings.wa,'s-fee':String(S.settings.feeDefault!=null?S.settings.feeDefault:8).replace('.',',')};for(const k in m){const e=$('#'+k);if(e&&document.activeElement!==e&&e.value!==(m[k]||''))e.value=m[k]||''}pixCheck()}
-['s-pix','s-pixtype','s-pixname','s-pixcity','s-wa','s-fee'].forEach(id=>$('#'+id).addEventListener('change',e=>{const v=e.target.value.trim();if(id==='s-fee'){const n=parseFloat(v.replace(',','.'));S.settings.feeDefault=isFinite(n)&&n>=0?n:8}else if(id==='s-pix')S.settings.pix=v;else if(id==='s-pixtype')S.settings.pixType=v;else if(id==='s-pixname')S.settings.pixName=v||'LANCHES DO BOY';else if(id==='s-pixcity')S.settings.pixCity=v||'BELO HORIZONTE';else S.settings.wa=v;saveSettings()}));
+function syncSettings(){const m={'s-pix':S.settings.pix,'s-pixtype':S.settings.pixType,'s-pixname':S.settings.pixName,'s-pixcity':S.settings.pixCity,'s-wa':S.settings.wa,'s-fee':String(S.settings.feeDefault!=null?S.settings.feeDefault:8).replace('.',','),'s-perkm':S.settings.perKm==null?'':String(S.settings.perKm).replace('.',','),'s-feemin':S.settings.feeMin==null?'':String(S.settings.feeMin).replace('.',','),'s-maxkm':S.settings.maxKm==null?'':String(S.settings.maxKm).replace('.',',')};for(const k in m){const e=$('#'+k);if(e&&document.activeElement!==e&&e.value!==(m[k]||''))e.value=m[k]||''}pixCheck()}
+['s-pix','s-pixtype','s-pixname','s-pixcity','s-wa','s-fee','s-perkm','s-feemin','s-maxkm'].forEach(id=>$('#'+id).addEventListener('change',e=>{const v=e.target.value.trim();if(id==='s-perkm'||id==='s-feemin'||id==='s-maxkm'){const n=parseFloat(v.replace(',','.'));S.settings[{'s-perkm':'perKm','s-feemin':'feeMin','s-maxkm':'maxKm'}[id]]=v===''?null:(isFinite(n)&&n>=0?n:null)}else if(id==='s-fee'){const n=parseFloat(v.replace(',','.'));S.settings.feeDefault=isFinite(n)&&n>=0?n:8}else if(id==='s-pix')S.settings.pix=v;else if(id==='s-pixtype')S.settings.pixType=v;else if(id==='s-pixname')S.settings.pixName=v||'LANCHES DO BOY';else if(id==='s-pixcity')S.settings.pixCity=v||'BELO HORIZONTE';else S.settings.wa=v;saveSettings()}));
 document.addEventListener('click',e=>{const k=e.target.closest('[data-k]');if(!k)return;const d=document.getElementById(k.dataset.k);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
 $('#invF').addEventListener('submit',async e=>{e.preventDefault();const nm=$('#inv-name').value.trim(),pin=$('#inv-pin').value.trim();
   if(nm.length<2||!/^\d{4,6}$/.test(pin)){toast('Informe o nome e uma senha de 4 a 6 números');return}
