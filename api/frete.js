@@ -20,11 +20,11 @@ module.exports = async (req, res) => {
   try {
     const u = `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${encodeURIComponent(key)}&start=${STORE.lng},${STORE.lat}&end=${dest.lng},${dest.lat}`;
     const r = await fetch(u, { headers: { Accept: 'application/geo+json' } });
-    if (!r.ok) throw new Error('ORS ' + r.status);
+    if (!r.ok) throw new Error('ORS ' + r.status + ' ' + (await r.text()).slice(0, 160));
     const j = await r.json();
     km = j.features[0].properties.summary.distance / 1000;
   } catch (e) {
-    return res.status(502).json({ error: 'não foi possível calcular a rota agora' });
+    return res.status(502).json({ error: 'não foi possível calcular a rota agora', detail: String(e.message || e).replace(key, '***') });
   }
   const out = { lat: dest.lat.toFixed(5), lng: dest.lng.toFixed(5), km: km.toFixed(2), exp: String(Math.floor(Date.now() / 1000) + 3 * 3600) };
   out.sig = crypto.createHmac('sha256', sec).update(`${out.lat}|${out.lng}|${out.km}|${out.exp}`).digest('hex');
