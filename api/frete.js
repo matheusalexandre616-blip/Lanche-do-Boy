@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
   if (!key || !sec) return res.status(503).json({ error: 'frete não configurado' });
   let km;
   try {
-    const u = `https://api.openrouteservice.org/v2/directions/driving-car?api_key=${encodeURIComponent(key)}&start=${STORE.lng},${STORE.lat}&end=${dest.lng},${dest.lat}`;
+    const u = `https://api.heigit.org/openrouteservice/v2/directions/driving-car?api_key=${encodeURIComponent(key)}&start=${STORE.lng},${STORE.lat}&end=${dest.lng},${dest.lat}`;
     const r = await fetch(u, { headers: { Accept: 'application/geo+json' } });
     if (!r.ok) throw new Error('ORS ' + r.status + ' ' + (await r.text()).slice(0, 160));
     const j = await r.json();
